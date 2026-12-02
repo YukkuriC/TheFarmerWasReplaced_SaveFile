@@ -1,5 +1,5 @@
 from mover import *
-from meta import fork, wait_fork
+from meta import fork
 
 inst_actions = {
     'N': North,
@@ -48,7 +48,6 @@ def loop():
             dig()
 
     fork(cycle)
-    wait_fork()
     fail_count = 10
     while get_ground_type() != Grounds.Treasure_Map:
         dig()

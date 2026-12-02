@@ -1,5 +1,5 @@
 from mover import goto
-from meta import fork, wait_fork
+from meta import fork
 
 jump(Unlocks.Dynamite)
 if get_ground_type() != Grounds.Dynamite:
@@ -14,10 +14,8 @@ if get_ground_type() != Grounds.Dynamite:
             goto(x, (cy + i) % 32)
             while get_pos_z() > base_z:
                 dig()
-        wait_fork()
 
     fork(clear_ground)
-    wait_fork()
 
 from minesweep_lib import solve_loop
 

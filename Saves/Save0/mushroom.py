@@ -1,5 +1,5 @@
 from mover import *
-from meta import fork, wait_fork
+from meta import fork
 # goto = warp
 
 
@@ -47,4 +47,3 @@ clear()
 jump(Unlocks.Mushrooms)
 for func in [clean_plain, dig_x, push_y, dig_y, push_x]:
     fork(func)
-    wait_fork()

@@ -49,17 +49,28 @@ def try_call(f=None):
 
 
 def fork(task, x=0, step=16, min_step=1):
+    drones = []
     while step >= min_step:
-        fork_drones.append(spawn_drone(fork, task, x + step, step // 2, min_step))
+        drones.append(spawn_drone(fork, task, x + step, step // 2, min_step))
         step //= 2
     task(x, step)
-
-
-def wait_fork():
-    global fork_drones
-    for f in fork_drones:
+    for f in drones:
         wait_for(f)
-    fork_drones = []
+
+
+def fork_returns(task, x=0, step=16, min_step=1):
+    returns = {}
+    while step >= min_step:
+        fork_drones.append(
+            spawn_drone(fork_returns, task, x + step, step // 2, min_step)
+        )
+        step //= 2
+    returns[x] = task(x, step)
+    for f in fork_drones:
+        subdict = wait_for(f)
+        for k in subdict:
+            returns[k] = subdict[k]
+    return returns
 
 
 fork_drones = []

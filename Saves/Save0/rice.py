@@ -1,9 +1,10 @@
 from mover import *
-from meta import fork, wait_fork
+from meta import fork
+
 # goto=warp
 
 
-def cycle(x, step):
+def down(x, step):
     # manual offset
     for i in range(x * 100):
         pass
@@ -11,27 +12,31 @@ def cycle(x, step):
     goto(0, 0)
     while get_ground_type() != Grounds.Clay:
         dig()
+
+
+def cycle(x, step):
     # loop 2 layers
-    for loop in range(2):
-        # spread prepare clay
-        for i in range(32):
-            goto(x, i)
-            while get_ground_type() != Grounds.Clay:
-                dig()
-        # rice
-        for i in range(32):
-            goto(x, i)
-            plant(Entities.Rice)
-        for i in range(32):
-            goto(x, i)
-            while not can_harvest():
-                pass
-            harvest()
-    # wait my children
-    wait_fork()
+    for i in range(32):
+        goto(x, i)
+        while get_ground_type() != Grounds.Clay:
+            dig()
+        plant(Entities.Rice)
+    for i in range(32):
+        goto(x, i)
+        while not can_harvest():
+            pass
+        harvest()
+        dig()
+        plant(Entities.Rice)
+    for i in range(32):
+        goto(x, i)
+        while not can_harvest():
+            pass
+        harvest()
 
 
 clear()
 jump(Unlocks.Rice)
 while 1:
+    fork(down)
     fork(cycle)
