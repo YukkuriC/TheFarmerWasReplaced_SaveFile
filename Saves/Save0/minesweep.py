@@ -2,22 +2,22 @@ from mover import goto
 from meta import fork, wait_fork
 
 jump(Unlocks.Dynamite)
-while get_ground_type() != Grounds.Dynamite:
-    dig()
+if get_ground_type() != Grounds.Dynamite:
+    while get_ground_type() != Grounds.Dynamite:
+        dig()
 
-base_z = get_pos_z()
+    base_z = get_pos_z()
 
+    def clear_ground(x, i):
+        cy = get_pos_y()
+        for i in range(32):
+            goto(x, (cy + i) % 32)
+            while get_pos_z() > base_z:
+                dig()
+        wait_fork()
 
-def clear_ground(x, i):
-    for i in range(32):
-        goto(x, i)
-        while get_pos_z() > base_z:
-            dig()
+    fork(clear_ground)
     wait_fork()
-
-
-fork(clear_ground)
-wait_fork()
 
 from minesweep_lib import solve_loop
 

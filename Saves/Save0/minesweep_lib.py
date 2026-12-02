@@ -1,9 +1,9 @@
 from mover import goto
 
-
 board = {}
 mine = set()
 solved = set()
+to_solve = []
 SIZE = 32
 
 
@@ -36,6 +36,8 @@ def hit_range(x0, y0):
                     pp = xx, yy
                     if pp not in board:
                         targets.append(pp)
+        else:
+            to_solve.append(pos)
 
 
 def try_solve(pos):
@@ -70,19 +72,33 @@ def try_solve(pos):
             # goto(pp[0], pp[1])
             # place(Grounds.Dirt)
         return True
+    else:
+        to_solve.append(pos)
 
 
 def solve_loop():
-    hit_range(15, 15)
+    global to_solve
+    hit_range(SIZE // 2, SIZE // 2)
     while 1:
         changed = False
-        for k in list(board):
-            if k in solved or not board[k]:
-                continue
-            if try_solve(k):
+        this_turn, to_solve = to_solve, []
+        for next in this_turn:
+            if try_solve(next):
                 changed = True
         if not changed:
-            break
+            # check end
+            ground = get_ground_type()
+            if (ground == Grounds.Soot and measure() == None) or (
+                ground != Grounds.Soot and ground != Grounds.Dynamite
+            ):
+                break
+            # print('fuck')
+            while 1:
+                rp = (random() * SIZE) // 1, (random() * SIZE) // 1
+                if rp in board or rp in mine:
+                    continue
+                break
+            hit_range(rp[0], rp[1])
 
 
 if __name__ == '__main__':
