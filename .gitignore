@@ -1,0 +1,8 @@
+*.log
+Backup/
+Themes/
+options.txt
+output.txt
+*.vdf
+*.json
+__builtins__.py
