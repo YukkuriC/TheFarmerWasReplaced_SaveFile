@@ -1,5 +1,5 @@
 from mover import *
-from meta import fork
+from dig_lib import dig_until
 
 inst_actions = {
     'N': North,
@@ -34,20 +34,14 @@ jump(Unlocks.Treasure_Map)
 
 
 def loop():
-    def cycle(x, i):
-        for i in range(100 * i):
-            pass
-        while get_ground_type() != Grounds.Basalt:
-            dig()
+    def post_dig(x, i):
         target = get_pos_z()
         pos = measure()
         goto(pos[0], pos[1])
-        for i in range(100 * i):
-            pass
         while get_pos_z() > target:
             dig()
 
-    fork(cycle)
+    dig_until(Grounds.Basalt, post_dig)
     fail_count = 10
     while get_ground_type() != Grounds.Treasure_Map:
         dig()

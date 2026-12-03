@@ -87,8 +87,15 @@ def try_solve(pos):
         to_solve.append(pos)
 
 
-def solve_loop():
+def solve_loop(do_guess=False):
     global to_solve
+    global board
+    global mine
+    global solved
+    to_solve = []
+    mine = set()
+    solved = set()
+    board = {}
     if hit_range(SIZE // 2, SIZE // 2) == END:
         return
     while 1:
@@ -157,6 +164,8 @@ def solve_loop():
                 continue
 
             # print('fuck')
+            if not do_guess:
+                return
             while 1:
                 rp = (random() * SIZE) // 1, (random() * SIZE) // 1
                 if rp in board or rp in mine:

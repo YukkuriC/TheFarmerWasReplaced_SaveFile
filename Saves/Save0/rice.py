@@ -1,17 +1,8 @@
 from mover import *
 from meta import fork
+from dig_lib import dig_until
 
 # goto=warp
-
-
-def down(x, step):
-    # manual offset
-    for i in range(x * 100):
-        pass
-    # deep down
-    goto(0, 0)
-    while get_ground_type() != Grounds.Clay:
-        dig()
 
 
 def cycle(x, step):
@@ -38,5 +29,6 @@ def cycle(x, step):
 clear()
 jump(Unlocks.Rice)
 while 1:
-    fork(down)
+    goto(0, 0)
+    dig_until(Grounds.Clay)
     fork(cycle)
