@@ -1,4 +1,7 @@
 from mover import goto
+from meta import fork_returns
+
+END = 114514
 
 board = {}
 mine = set()
@@ -18,10 +21,11 @@ def hit(x, y):
 
 
 def hit_range(x0, y0):
-    targets = [(x0, y0)]
+    p0 = (x0, y0)
+    targets = [p0]
     while targets:
         pos = targets.pop()
-        if pos in board:
+        if pos in board and pos != p0:
             continue
         x, y = pos
         val = hit(x, y)
@@ -36,13 +40,14 @@ def hit_range(x0, y0):
                     pp = xx, yy
                     if pp not in board:
                         targets.append(pp)
+        elif val == None:
+            return END
         else:
             to_solve.append(pos)
 
 
-def try_solve(pos):
+def scan(pos):
     x, y = pos
-    target = board[pos]
     exist_mine = 0
     todo = []
 
@@ -60,12 +65,18 @@ def try_solve(pos):
             elif check not in board:
                 todo.append(check)
 
-    if target == exist_mine:
+    return board[pos] - exist_mine, todo
+
+
+def try_solve(pos):
+    left, todo = scan(pos)
+    if left == 0:
         solved.add(pos)
         for xx, yy in todo:
-            hit_range(xx, yy)
+            if hit_range(xx, yy) == END:
+                return END
         return True
-    elif exist_mine + len(todo) == target:
+    elif left == len(todo):
         solved.add(pos)
         for pp in todo:
             mine.add(pp)
@@ -78,12 +89,16 @@ def try_solve(pos):
 
 def solve_loop():
     global to_solve
-    hit_range(SIZE // 2, SIZE // 2)
+    if hit_range(SIZE // 2, SIZE // 2) == END:
+        return
     while 1:
         changed = False
         this_turn, to_solve = to_solve, []
         for next in this_turn:
-            if try_solve(next):
+            res = try_solve(next)
+            if res == END:
+                return
+            elif res:
                 changed = True
         if not changed:
             # check end
@@ -92,13 +107,63 @@ def solve_loop():
                 ground != Grounds.Soot and ground != Grounds.Dynamite
             ):
                 break
+
+            # subset check
+            # print("SUBSET")
+            this_turn = to_solve[:]
+            prescan = {}
+            for c in this_turn:
+                prescan[c] = scan(c)
+            for pos1 in this_turn:
+                x1, y1 = pos1
+                left1, todo1 = prescan[pos1]
+                todo1_set = set(todo1)
+                for pos2 in this_turn:
+                    x2, y2 = pos2
+                    if abs(x1 - x2) > 2 or abs(y1 - y2) > 2:
+                        continue
+                    left2, todo2 = prescan[pos2]
+                    if len(todo1) <= len(todo2):
+                        continue
+
+                    # check p1 includes p2
+                    is_subset = True
+                    for pp in todo2:
+                        if pp not in todo1_set:
+                            is_subset = False
+                            break
+                    if not is_subset:
+                        continue
+
+                    todo2_set = set(todo2)
+                    diff = []
+                    for pp in todo1:
+                        if pp not in todo2_set:
+                            diff.append(pp)
+                    diff_count = left1 - left2
+
+                    # all safe
+                    if diff_count == 0:
+                        for px, py in diff:
+                            if hit_range(px, py) == END:
+                                return
+                        changed = True
+                    # all mine
+                    elif diff_count == len(diff):
+                        for pp in diff:
+                            mine.add(pp)
+                        changed = True
+            if changed:
+                continue
+
             # print('fuck')
             while 1:
                 rp = (random() * SIZE) // 1, (random() * SIZE) // 1
                 if rp in board or rp in mine:
                     continue
                 break
-            hit_range(rp[0], rp[1])
+            if hit_range(rp[0], rp[1]) == END:
+                return
 
 
 if __name__ == '__main__':
